@@ -131,6 +131,14 @@ const { chromium } = require('playwright');
     const exported = await require('node:fs/promises').readFile(await download.path(), 'utf8');
     assert.match(exported, /boundary,baseline,5/);
     assert.match(exported, /observation,speculation,40/);
+
+    // Pausing a replay should announce the displayed year, even with 40 years saved.
+    await click('play');
+    await page.clock.runFor(700);
+    await click('play');
+    assert.equal(await text('review-label'), '2');
+    assert.equal(await text('announcement'), 'Playback paused at year 2.');
+
     await click('latest');
     assert.match(await text('run-progress'), /Viewing year 40/);
     assert.equal(await page.locator('#step').isDisabled(), true);

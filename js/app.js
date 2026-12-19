@@ -157,7 +157,7 @@
   $('restart').addEventListener('click', function () { restart(state.params, 'Both runs restarted using applied parameters. Drafts discarded.'); });
   $('step').addEventListener('click', function () { step(false); });
   $('play').addEventListener('click', function () {
-    if (timer !== null) { pause(); announce('Playback paused at year ' + state.year + '.'); return; }
+    if (timer !== null) { pause(); announce('Playback paused at year ' + viewYear + '.'); return; }
     if (dirty || (viewYear === state.year && M.finished(state))) return;
     timer = setInterval(function () { step(true); }, Number($('speed').value)); controls(); announce('Running one year every ' + $('speed').value + ' milliseconds. Use Pause to stop.');
   });
