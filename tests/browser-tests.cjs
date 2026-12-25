@@ -155,11 +155,73 @@ const { chromium } = require('playwright');
     assert.match(await text('run-progress'), /Viewing year 40/);
     assert.equal(await text('play'), 'Run');
 
+    // Rivals, by keyboard alone: the example, three suggested entries, then removing them all.
+    const press = async id => { await page.locator('#' + id).focus(); await page.keyboard.press('Enter'); };
+    const focused = () => page.evaluate(() => document.activeElement.id);
+    const cells = (table, row) => page.locator('#' + table + ' tbody tr').nth(row).locator('th, td').allTextContents();
+    await click('defaults');
+    assert.match(await text('rival-alone'), /buys 10\.00 units, sells none, and realizes a gain of \$0\.00 by year 40/);
+    assert.equal(await page.locator('#rival-results').isVisible(), false);
+    await press('rival-example');
+    assert.equal(await page.locator('#buy').inputValue(), '20');
+    assert.match(await text('rival-alone'), /sells 380\.00, and realizes a gain of \$15,200\.00/);
+    await press('rival-add');
+    assert.match(await text('announcement'), /^Speculator 2 added\. From year 11, 50\.0% smaller price deviations/);
+    assert.equal(await focused(), 'rival-add');
+    await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
+    assert.equal(await focused(), 'rival-remove'); // The full form disables Add, so focus moves on.
+    assert.match(await text('rival-headline'), /^From year 31, 87\.5% smaller/);
+    assert.deepEqual(await cells('rival-periods', 1), ['11–20', '2', '2', '30.00 to 50.00', '10.00', '20.00', '50.00', '1,000.00']);
+    assert.deepEqual(await cells('rival-standings', 0), ['1', '1', '2,000.00', '20.00', '60.00', '87.50', '80.00', 'Year 10', '3,200.00', '7.50', '168.75']);
+    assert.equal(await page.locator('#rival-years tbody tr').count(), 41);
+    assert.equal(await text('rival-gain-plot-desc'), await text('rival-gain-summary'));
+    assert.match(await text('rival-gain-summary'), /Speculator 4 \$62\.50/);
+
+    // The main run is separate: it still has one speculator and starts from year zero.
+    assert.match(await text('run-progress'), /Viewing year 0/);
+    await click('finish');
+    assert.match(await text('wealth-summary'), /Year 40: cash \$17,050/);
+    assert.equal(await page.locator('#rival-standings tbody tr').count(), 4);
+
+    for (const left of ['3', '2']) { await press('rival-remove'); assert.equal(await text('rival-remove'), 'Remove speculator ' + left); }
+    await press('rival-remove');
+    assert.equal(await focused(), 'rival-add');
+    assert.equal(await page.locator('#rival-results').isVisible(), false);
+    await page.locator('#rival-cash').fill('50'); await press('rival-add'); await press('rival-remove');
+    assert.equal(await page.locator('#rival-cash').inputValue(), '50'); // A removed speculator goes back in the form.
+
+    // Errors keep the results; settings that no longer fit a rival remove it and say so.
+    await press('rival-add');
+    const savedRivals = await text('rival-years');
+    await page.locator('#rival-sell').fill('10'); await press('rival-add');
+    assert.equal(await focused(), 'rival-sell');
+    assert.match(await text('error-rival-sell'), /must exceed the buying threshold/);
+    assert.equal(await text('rival-years'), savedRivals);
+    await fill({ cash: 100 }); await click('apply');
+    assert.equal(await page.locator('#rival-standings tbody tr').count(), 2);
+    await fill({ years: 5 }); await click('apply');
+    assert.equal(await page.locator('#rival-results').isVisible(), false);
+    assert.match(await text('rival-help'), /^The rivals were removed/);
+    assert.match(await text('announcement'), /^Parameters applied\..*The rivals were removed/);
+
+    // Guided experiments start without rivals; the cash-limits market needs three suggested ones.
+    await page.locator('#rival-enter').fill('5'); await press('rival-add');
+    assert.equal(await page.locator('#rival-results').isVisible(), true);
+    await page.locator('[data-prompt="limits"]').click();
+    assert.equal(await page.locator('#rival-results').isVisible(), false);
+    for (const fate of [/^The market stopped/, /^The market stopped/, /^The market ran to year 40/]) { await press('rival-add'); assert.match(await text('rival-headline'), fate); }
+
+    // A rival that holds out for a high price stops the market. Leave the results open for the reflow check.
+    await press('rival-example');
+    await page.locator('#rival-buy').fill('22.5'); await page.locator('#rival-sell').fill('67.5'); await page.keyboard.press('Enter');
+    assert.match(await text('rival-headline'), /^The market stopped before year 17\. With Speculator 1 alone it ran to year 40/);
+    for (const summary of await page.locator('#rival-results summary').all()) await summary.press('Enter');
+
     for (const width of [1280, 640, 375, 320]) {
       await page.setViewportSize({ width, height: 900 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Reflow at ' + width);
     }
     assert.deepEqual(failures, []);
-    console.log('Browser checks passed: defaults, keyboard, drafts, boundaries, playback, presets, all prompts, and 320–1280px reflow.');
+    console.log('Browser checks passed: defaults, keyboard, drafts, boundaries, playback, presets, all prompts, rivals, and 320–1280px reflow.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -20,6 +20,7 @@ This activity is a browser adaptation of Proposal 25 in David Friedman's
 * **Cobweb dynamics:** linear supply and demand with a one-year production lag.
 * **Speculation:** a threshold speculator with finite cash buys low and sells high, with market impact, compared against an identical baseline.
 * **Self-checks:** four optional experiments on stabilization and its limits.
+* **Rivals:** an optional section adds up to three more speculators, each with its own cash, prices, and first year, and shows what competition does to the cycle and to each one's realized gain.
 
 The full model, its adaptations from Friedman's description, and acceptance cases are in
 [SPECIFICATION.md](SPECIFICATION.md). The recorded source brief is in [DESIGN.md](DESIGN.md).
@@ -27,7 +28,8 @@ The full model, its adaptations from Friedman's description, and acceptance case
 ### Running it locally
 
 Open `index.html` in a browser. There's no build step, installation, or server, and
-everything is local. Model tests run with Node: `node tests/model-tests.cjs` and `node tests/behavior-tests.cjs`.
+everything is local. Model tests run with Node: `node tests/model-tests.cjs`, `node tests/behavior-tests.cjs`
+and `node tests/rivals-tests.cjs`.
 
 ### License and Citation
 

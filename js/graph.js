@@ -115,5 +115,33 @@
     });
     document.getElementById('wealth-summary').textContent = wealthSummary;
   }
-  window.CobwebGraph = { render: render, runSummary: runSummary };
+  // Speculator 1 keeps the speculation color. Dash patterns and end numbers also tell the lines apart.
+  var SPECULATORS = [[COLORS.speculation, ''], [COLORS.supply, '8 4'], [COLORS.demand, '2 4'], [COLORS.baseline, '12 4 2 4']];
+  function renderRivals(run, alone, priceSummary, gainSummary) {
+    var eq = CobwebModel.equilibrium(run.params).price, end = latest(run), timeMax = Math.max(8, Math.ceil(run.params.years / 4) * 4);
+    function plot(id, values, label, summary) {
+      var high = top(Math.max.apply(null, values)), f = frame(id, timeMax, high, 'Year', label, summary);
+      run.traders.forEach(function (t, i) { if (i && t.enter <= end.year) line(f, [[t.enter, 0], [t.enter, high]], COLORS.axis, '2 3', 'entry', 1); });
+      return f;
+    }
+    function label(f, x, y, text, anchor) { f.plot.appendChild(el('text', { x: x, y: y, 'text-anchor': anchor, 'class': 'chart-label' }, text)); }
+    var f = plot('rival-price-plot', run.history.concat(alone.history).map(function (r) { return r.price; }).concat(eq), 'Price ($)', priceSummary);
+    line(f, [[0, eq], [timeMax, eq]], COLORS.axis, '3 4', 'equilibrium', 1.5);
+    [[alone, COLORS.speculation, '8 4', 'alone', 1.5], [run, '#2a2a2a', '', 'rivals', 2.5]].forEach(function (series) {
+      var r = latest(series[0]);
+      line(f, series[0].history.map(function (row) { return [row.year, row.price]; }), series[1], series[2], series[3], series[4]);
+      dot(f, r.year, r.price, series[1], false);
+    });
+    var gains = plot('rival-gain-plot', end.accounts.map(function (a) { return a.gain; }), 'Realized gain ($)', gainSummary);
+    run.traders.forEach(function (t, i) {
+      if (t.enter > end.year) return;
+      var late = t.enter > timeMax * 0.85;
+      if (i) label(f, f.x(t.enter) + (late ? -5 : 5), f.y(0) - 14 * i, (i + 1) + ' enters', late ? 'end' : 'start');
+      line(gains, run.history.slice(t.enter - 1).map(function (row) { return [row.year, row.accounts[i].gain]; }), SPECULATORS[i][0], SPECULATORS[i][1], 'speculator-' + (i + 1));
+      // Stagger the numbers so they stay apart when gains are equal.
+      var year = Math.max(t.enter, end.year - (run.traders.length - 1 - i) * Math.ceil(timeMax / 20));
+      label(gains, gains.x(year), gains.y(run.history[year].accounts[i].gain) - 6, i + 1, 'middle');
+    });
+  }
+  window.CobwebGraph = { render: render, runSummary: runSummary, renderRivals: renderRivals };
 })();

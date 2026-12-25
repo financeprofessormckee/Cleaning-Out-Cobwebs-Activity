@@ -26,7 +26,7 @@
     <h1>Cleaning Out Cobwebs</h1>
     <p class="intro">Producers respond to last year’s price. Can a speculator soften the resulting cycles?</p>
     <p class="prototype">Proposed interactive lab · For review</p>
-    <nav class="section-nav" aria-label="Activity sections"><a href="#presets-heading">Start</a><a href="#run-heading">Run markets</a><a href="#cobweb-heading">Graphs</a><a href="#experiments-heading">Experiments</a><a href="#finance-heading">Wealth</a><a href="#data-heading">Data</a></nav>
+    <nav class="section-nav" aria-label="Activity sections"><a href="#presets-heading">Start</a><a href="#run-heading">Run markets</a><a href="#cobweb-heading">Graphs</a><a href="#experiments-heading">Experiments</a><a href="#finance-heading">Wealth</a><a href="#rivals-heading">Rivals</a><a href="#data-heading">Data</a></nav>
     <noscript><p class="notice">JavaScript is needed to run this activity. Enable it, then reload. The model assumptions and project notes remain available below.</p></noscript>
     <div class="learning-loop" aria-label="How a year works"><p><b>01</b> Last price sets output</p><p><b>02</b> Trading clears the market</p><p><b>03</b> New price sets next year</p></div>
     <div class="launchpad">
@@ -98,6 +98,50 @@
     </section>
     <details class="card equations"><summary>Work through the displayed year</summary><p id="equilibrium"></p><p id="stability"></p><p>Each market uses its own previous clearing price. These equations explain the most recent valid observation in the selected year.</p><div id="current-results" class="current-results"></div></details>
     </section>
+    <section class="chart-section" aria-labelledby="rivals-heading">
+      <h2 id="rivals-heading">Let rivals compete for the profit</h2>
+      <p>Buying low and selling high pays only while there is a cycle to trade on. Send rivals into the market and see who gets the trade, what each one earns, and how much of the cycle is left.</p>
+      <p>Speculator 1 is the one in your applied settings. Rivals follow the same rules and trade at the same clearing price, each with its own cash, stock, and fixed prices.</p>
+      <p id="rival-alone"></p>
+      <p class="control-help">Realized gain is sale revenue minus the average cost of the units sold.</p>
+      <div class="plots rival-setup">
+        <div class="card"><h3>Start with the example market</h3>
+          <p>The example replaces your applied settings with the diverging market and a speculator who buys below $20 and sells above $60. Load it before each of the first three experiments:</p>
+          <ol>
+            <li>Add the suggested rival, three times over.</li>
+            <li>Add one rival with only $50 that buys below $30 and sells above $50.</li>
+            <li>Add one rival that buys below $22.50 and sells above $67.50.</li>
+            <li>Load guided experiment 4, Cash limits, instead. Add suggested rivals until the market keeps going.</li>
+          </ol>
+          <button type="button" id="rival-example">Load the example market</button>
+        </div>
+        <form class="card" id="rival-form" novalidate>
+          <fieldset><legend id="rival-legend">Speculator 2</legend><div class="fields" id="rival-fields">
+            <div class="field"><label for="rival-enter">First year in the market</label><input id="rival-enter" type="number" min="1" max="40" step="1" aria-describedby="error-rival-enter"><span class="error" id="error-rival-enter"></span></div>
+            <div class="field"><label for="rival-cash">Starting cash ($)</label><input id="rival-cash" type="number" min="0" max="10000" step="0.01" aria-describedby="error-rival-cash"><span class="error" id="error-rival-cash"></span></div>
+            <div class="field"><label for="rival-buy">Buy below ($)</label><input id="rival-buy" type="number" min="0" max="100" step="0.1" aria-describedby="error-rival-buy"><span class="error" id="error-rival-buy"></span></div>
+            <div class="field"><label for="rival-sell">Sell above ($)</label><input id="rival-sell" type="number" min="0" max="100" step="0.1" aria-describedby="error-rival-sell"><span class="error" id="error-rival-sell"></span></div>
+          </div></fieldset>
+          <p class="control-help" id="rival-help"></p>
+          <div class="button-row"><button class="primary" type="submit" id="rival-add">Add speculator 2</button><button type="button" id="rival-remove">Remove last rival</button></div>
+        </form>
+      </div>
+      <div id="rival-results" hidden>
+        <p class="result" id="rival-headline"></p><p id="rival-detail"></p>
+        <div class="plots"><figure class="card"><h3>Price by year with rivals</h3><svg id="rival-price-plot" role="img" aria-labelledby="rival-price-plot-title rival-price-plot-desc" viewBox="0 0 520 350"><title id="rival-price-plot-title">Price with rivals and with Speculator 1 alone</title><desc id="rival-price-plot-desc"></desc></svg><figcaption id="rival-price-summary"></figcaption><p class="legend"><b>With rivals (solid)</b> · <span class="speculation-key">Speculator 1 alone (dashed)</span>. Equilibrium is a thin grey dashed line.</p></figure>
+          <figure class="card"><h3>Realized gain to date</h3><svg id="rival-gain-plot" role="img" aria-labelledby="rival-gain-plot-title rival-gain-plot-desc" viewBox="0 0 520 350"><title id="rival-gain-plot-title">Realized gain to date by speculator</title><desc id="rival-gain-plot-desc"></desc></svg><figcaption id="rival-gain-summary"></figcaption><p class="legend"><span class="speculation-key">1 (solid)</span><span> · <span class="supply-key">2 (dashed)</span></span><span data-speculator="3"> · <span class="demand-key">3 (dotted)</span></span><span data-speculator="4"> · <span class="baseline-key">4 (dash-dot)</span></span>. A flat line means no sales.</p></figure></div>
+        <p class="control-help">Unrealized gain values unsold units at the final price, minus what they cost. Realized plus unrealized gain is the change in a speculator’s wealth.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="What changed with each entry"><table id="rival-periods"><caption>What changed with each entry</caption><thead></thead><tbody></tbody></table></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Each speculator’s result"><table id="rival-standings"><caption>Each speculator’s result</caption><thead></thead><tbody></tbody></table></div>
+        <details class="card equations"><summary>Prices, trades and gains for every year</summary><p>A dash means no valid observation, or a speculator not yet in the market. Signed trades: positive = buy; negative = sell. The CSV download covers the main run, without rivals.</p><div class="table-scroll" tabindex="0" role="region" aria-label="The market with rivals, year by year"><table id="rival-years"><caption>The market with rivals, year by year</caption><thead></thead><tbody></tbody></table></div></details>
+        <details class="card equations"><summary>Check your reasoning about the four experiments</summary><ol>
+          <li>Each suggested rival accepts half the margin. It trades first, so the price no longer reaches the earlier quotes and those speculators stop trading. The rival earns half as much on each unit and trades half as many units, so each entry leaves half the cycle and about a quarter of the gain.</li>
+          <li>The small rival spends all its cash in each glut and sells everything in the next shortage, which roughly triples its cash each time. Soon it can hold the price between $30 and $50 on its own, and Speculator 1 stops trading.</li>
+          <li>This rival outbids Speculator 1 in the glut, leaving it little to buy, then holds out for a higher price in the shortage. Fewer stored units reach consumers, the swings grow, and the market stops. More speculation does not always mean more stability.</li>
+          <li>One speculator with $100 cannot buy enough in the glut to steady the price. Four with $100 each can, just as one with $400 could. The market needs the cash, whoever holds it.</li>
+        </ol></details>
+      </div>
+    </section>
     <section aria-labelledby="data-heading"><h2 id="data-heading">Complete year-by-year data</h2><div class="button-row"><button type="button" id="export">Download computed data (CSV)</button><button type="button" id="print">Print current view</button></div><p class="control-help">Tables show all computed years; the selected year is highlighted. CSV includes full-precision observations, applied settings, and separate boundary records.</p>
       <p>Year zero is the prior price used to determine the first year’s output. A dash means no valid observation, not zero. Signed trades: positive = buy into storage; negative = sell from storage. Inventory valuation is inventory × current price. Wealth adds cash; selling all inventory could change the price, so wealth is not guaranteed liquidation proceeds.</p>
       <div class="table-scroll" tabindex="0" role="region" aria-labelledby="data-heading"><table id="market-table"><caption>Comparison of market prices and quantities; all quantities in units</caption><thead><tr><th scope="col">Year</th><th scope="col">Baseline price ($)</th><th scope="col">Baseline output / purchases</th><th scope="col">Speculation price ($)</th><th scope="col">Speculation output</th><th scope="col">Consumer purchases</th></tr></thead><tbody></tbody></table></div>
@@ -121,7 +165,9 @@
   </footer>
   <script src="js/model.js"></script>
   <script src="js/analysis.js"></script>
+  <script src="js/rivals.js"></script>
   <script src="js/graph.js"></script>
+  <script src="js/rivals-view.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

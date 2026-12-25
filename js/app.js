@@ -121,7 +121,7 @@
     $('speculation-status').classList.toggle('boundary', display.speculation.status === 'boundary');
     currentResults(display); insights(display, eq); tables(); CobwebGraph.render(display, state); controls();
   }
-  function restart(params, message) { pause(); state = M.start(params); viewYear = 0; syncFields(); clearSuccess(); render(); announce(message); }
+  function restart(params, message, fresh) { pause(); state = M.start(params); viewYear = 0; syncFields(); clearSuccess(); render(); announce(message + CobwebRivalsView.update(state.params, fresh)); }
   function step(automatic) {
     if (dirty || (viewYear === state.year && M.finished(state))) return;
     var oldDisplay = A.atYear(state, viewYear);
@@ -153,7 +153,8 @@
       restart(p, button.textContent + ' loaded. Applied cash, thresholds, and duration retained.');
     });
   });
-  $('defaults').addEventListener('click', function () { promptId = null; $('prompt-panel').hidden = true; restart(M.initial(), 'All default settings restored.'); });
+  $('defaults').addEventListener('click', function () { promptId = null; $('prompt-panel').hidden = true; restart(M.initial(), 'All default settings restored.', true); });
+  $('rival-example').addEventListener('click', function () { promptId = null; $('prompt-panel').hidden = true; restart(CobwebRivals.example(), 'Example market loaded: the diverging market with Speculator 1 buying below $20 and selling above $60. No rivals yet.', true); });
   $('restart').addEventListener('click', function () { restart(state.params, 'Both runs restarted using applied parameters. Drafts discarded.'); });
   $('step').addEventListener('click', function () { step(false); });
   $('play').addEventListener('click', function () {
@@ -187,7 +188,7 @@
   document.querySelectorAll('[data-prompt]').forEach(function (button) {
     button.addEventListener('click', function () {
       promptId = button.dataset.prompt; var prompt = M.PROMPTS[promptId];
-      restart(M.scenario(promptId), prompt.title + ' loaded.');
+      restart(M.scenario(promptId), prompt.title + ' loaded.', true);
       $('prompt-panel').hidden = false; $('prompt-title').textContent = prompt.title; $('prompt-question').textContent = prompt.question;
       $('prompt-instructions').textContent = 'Run through at least year ' + prompt.years + ' using these starting conditions. Then choose an explanation.';
       $('answer').replaceChildren();
@@ -201,5 +202,5 @@
     if (!$('answer').value) { $('prompt-feedback').textContent = 'Choose an explanation before checking.'; $('answer').focus(); return; }
     var result = M.checkPrompt(promptId, A.atYear(state, viewYear), $('answer').value); $('prompt-feedback').textContent = result.message;
   });
-  syncFields(); render();
+  syncFields(); render(); CobwebRivalsView.update(state.params);
 })();
